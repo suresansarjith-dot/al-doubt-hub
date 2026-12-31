@@ -418,6 +418,18 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-5">
+        <!-- WhatsApp-style My Profile Card (shown when signed in) -->
+        <div id="drawerProfileCard" class="hidden rounded-xl bg-navy-50 dark:bg-navy-800/80 border border-navy-200 dark:border-navy-700 p-3 flex items-center gap-3">
+          <div id="drawerProfileAvatar" class="w-12 h-12 rounded-full bg-cardinal-600 text-white text-sm font-bold flex items-center justify-center overflow-hidden shrink-0 ring-2 ring-white dark:ring-navy-700 shadow"></div>
+          <div class="min-w-0 flex-1 cursor-pointer" id="drawerProfileOpenArea">
+            <p id="drawerProfileName" class="text-sm font-bold text-navy-900 dark:text-white truncate">Student</p>
+            <p id="drawerProfileAbout" class="text-[11px] text-slate-500 dark:text-navy-300 truncate">Tap to view or set your profile</p>
+          </div>
+          <button id="drawerEditProfileBtn" type="button" class="shrink-0 w-8 h-8 rounded-full bg-white dark:bg-navy-900 border border-navy-200 dark:border-navy-700 text-cardinal-600 dark:text-cardinal-300 hover:bg-cardinal-600 hover:text-white flex items-center justify-center transition shadow-sm" title="Edit Profile" aria-label="Edit Profile">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" /></svg>
+          </button>
+        </div>
+
         <button id="drawerAskBtn" type="button" class="w-full flex items-center justify-center gap-2 bg-cardinal-600 hover:bg-cardinal-700 active:scale-[0.98] text-white text-xs font-bold font-display uppercase tracking-wider py-3 rounded-sm shadow transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -955,14 +967,32 @@
             <p id="profileMeta" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
           </div>
         </div>
-        <button id="closeProfileModal" type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center shrink-0 transition" aria-label="Close">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="editOwnProfileBtn" type="button" class="hidden inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-cardinal-600 hover:bg-cardinal-700 text-white transition">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" /></svg>
+            <span>Edit</span>
+          </button>
+          <button id="closeProfileModal" type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center shrink-0 transition" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
         </button>
+        </div>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- WhatsApp-style About & Info -->
+        <div id="profileInfoBox" class="rounded-xl bg-navy-50/70 dark:bg-navy-800/60 border border-navy-200/80 dark:border-navy-700/70 p-3.5 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <span class="text-sm leading-tight mt-0.5">💬</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-navy-300">About</p>
+              <p id="profileAboutText" class="text-xs sm:text-sm text-navy-900 dark:text-slate-100 break-words">Hey there! I'm learning on DoubtForge.</p>
+            </div>
+          </div>
+          <div id="profileMetaPills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+        </div>
+
         <!-- Badges -->
         <div id="profileBadges" class="flex flex-wrap gap-1.5"></div>
 
@@ -994,6 +1024,89 @@
 
         <div id="profileActivityList" class="space-y-2.5"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp-style Edit Profile Modal -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 rounded-t-2xl sm:rounded-xl shadow-2xl border border-slate-200 dark:border-navy-700 w-full max-w-md max-h-[92vh] flex flex-col animate-in">
+      <div class="bg-navy-800 text-white px-5 py-3.5 rounded-t-2xl sm:rounded-t-xl flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-base">👤</span>
+          <div>
+            <h3 class="text-sm font-extrabold font-display leading-tight">Profile Setup</h3>
+            <p class="text-[10px] text-navy-200">Customize how friends see you</p>
+          </div>
+        </div>
+        <button id="closeEditProfileModal" type="button" class="w-8 h-8 rounded-md text-navy-200 hover:text-white hover:bg-white/10 flex items-center justify-center transition" aria-label="Close">✕</button>
+      </div>
+
+      <form id="editProfileForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Circular Avatar Picker (WhatsApp style) -->
+        <div class="flex flex-col items-center gap-2 pb-1">
+          <div class="relative">
+            <div id="editAvatarPreview" class="w-24 h-24 rounded-full bg-gradient-to-br from-navy-800 to-navy-600 text-white text-2xl font-extrabold flex items-center justify-center overflow-hidden ring-4 ring-navy-100 dark:ring-navy-800 shadow-lg"></div>
+            <label for="editAvatarInput" class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-cardinal-600 hover:bg-cardinal-700 text-white flex items-center justify-center shadow-lg ring-2 ring-white dark:ring-navy-900 cursor-pointer transition active:scale-95" title="Change profile photo">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" /></svg>
+            </label>
+            <input id="editAvatarInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <button id="removeAvatarBtn" type="button" class="text-[11px] font-semibold text-cardinal-600 dark:text-cardinal-300 hover:underline">Remove photo</button>
+        </div>
+
+        <!-- Name -->
+        <div class="space-y-1">
+          <label for="editProfileName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-navy-300">Name *</label>
+          <input id="editProfileName" type="text" required maxlength="40" placeholder="Your display name" class="w-full text-sm border border-slate-200 dark:border-navy-700 rounded-lg px-3.5 py-2.5 bg-slate-50 dark:bg-navy-800 text-navy-900 dark:text-white focus:bg-white dark:focus:bg-navy-950 focus:outline-none focus:ring-2 focus:ring-cardinal-600" />
+        </div>
+
+        <!-- About / Bio -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="editProfileAbout" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-navy-300">About (Bio)</label>
+            <span id="editAboutCounter" class="text-[10px] text-slate-400">0/120</span>
+          </div>
+          <textarea id="editProfileAbout" rows="2" maxlength="120" placeholder="e.g., Physics lover ⚡ | Targeting A in Maths" class="w-full text-sm border border-slate-200 dark:border-navy-700 rounded-lg px-3.5 py-2 bg-slate-50 dark:bg-navy-800 text-navy-900 dark:text-white focus:bg-white dark:focus:bg-navy-950 focus:outline-none focus:ring-2 focus:ring-cardinal-600 resize-none"></textarea>
+        </div>
+
+        <!-- Stream & Batch -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="editProfileStream" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-navy-300">Stream</label>
+            <select id="editProfileStream" class="w-full text-sm border border-slate-200 dark:border-navy-700 rounded-lg px-3 py-2.5 bg-slate-50 dark:bg-navy-800 text-navy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cardinal-600">
+              <option value="">Select stream</option>
+              <option value="Physical Science">Physical Science (Maths)</option>
+              <option value="Biological Science">Biological Science (Bio)</option>
+              <option value="Commerce">Commerce</option>
+              <option value="Technology">Technology</option>
+              <option value="Arts">Arts</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="editProfileBatch" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-navy-300">A/L Batch</label>
+            <select id="editProfileBatch" class="w-full text-sm border border-slate-200 dark:border-navy-700 rounded-lg px-3 py-2.5 bg-slate-50 dark:bg-navy-800 text-navy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cardinal-600">
+              <option value="">Select batch</option>
+              <option value="2026 A/L">2026 A/L</option>
+              <option value="2027 A/L">2027 A/L</option>
+              <option value="2028 A/L">2028 A/L</option>
+              <option value="Senior / Mentor">Senior / Mentor</option>
+              <option value="Teacher">Teacher</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- District / School -->
+        <div class="space-y-1">
+          <label for="editProfileLocation" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-navy-300">City / School (Optional)</label>
+          <input id="editProfileLocation" type="text" maxlength="40" placeholder="e.g., Jaffna / Colombo / Kandy" class="w-full text-sm border border-slate-200 dark:border-navy-700 rounded-lg px-3.5 py-2.5 bg-slate-50 dark:bg-navy-800 text-navy-900 dark:text-white focus:bg-white dark:focus:bg-navy-950 focus:outline-none focus:ring-2 focus:ring-cardinal-600" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-navy-800">
+          <button id="cancelEditProfileBtn" type="button" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800 px-4 py-2.5 rounded-lg transition">Cancel</button>
+          <button id="saveProfileBtn" type="submit" class="bg-cardinal-600 hover:bg-cardinal-700 active:scale-95 text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-lg shadow transition">Save Profile</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1424,34 +1537,60 @@
         try {
           const ref = fb.doc(fb.db, 'users', user.uid);
           const snap = await fb.getDoc(ref);
-          const payload = {
-            uid: user.uid,
-            displayName: user.displayName || 'Student',
-            photoURL: user.photoURL || '',
-            lastActiveAt: fb.serverTimestamp()
-          };
           if (!snap.exists()) {
-            payload.joinedAt = fb.serverTimestamp();
+            await fb.setDoc(ref, {
+              uid: user.uid,
+              displayName: user.displayName || 'Student',
+              photoURL: user.photoURL || '',
+              about: "Hey there! I'm learning on DoubtForge.",
+              stream: '',
+              batch: '',
+              location: '',
+              joinedAt: fb.serverTimestamp(),
+              lastActiveAt: fb.serverTimestamp()
+            }, { merge: true });
+          } else {
+            const saved = snap.data() || {};
+            if (saved.displayName) user.displayName = saved.displayName;
+            if (typeof saved.photoURL === 'string') user.photoURL = saved.photoURL;
+            user.about = saved.about || '';
+            user.stream = saved.stream || '';
+            user.batch = saved.batch || '';
+            user.location = saved.location || '';
+            await fb.setDoc(ref, {
+              uid: user.uid,
+              lastActiveAt: fb.serverTimestamp()
+            }, { merge: true });
           }
-          await fb.setDoc(ref, payload, { merge: true });
+          renderAuthUI();
         } catch (err) {
           // Non-fatal if Firestore users rules are not yet added
         }
       } else {
         const existing = usersList.find(u => u.uid === user.uid);
         if (existing) {
-          existing.displayName = user.displayName || existing.displayName;
+          if (existing.displayName) user.displayName = existing.displayName;
+          if (typeof existing.photoURL === 'string') user.photoURL = existing.photoURL;
+          user.about = existing.about || '';
+          user.stream = existing.stream || '';
+          user.batch = existing.batch || '';
+          user.location = existing.location || '';
           existing.lastActiveAtMs = Date.now();
         } else {
           usersList.unshift({
             uid: user.uid,
             displayName: user.displayName || 'Demo Student',
             photoURL: user.photoURL || '',
+            about: "Hey there! I'm learning on DoubtForge.",
+            stream: '',
+            batch: '',
+            location: '',
             joinedAtMs: Date.now(),
             lastActiveAtMs: Date.now()
           });
         }
         saveDemoUsers();
+        renderAuthUI();
       }
     }
 
@@ -1675,6 +1814,10 @@
         uid,
         name: (profile && profile.displayName) || fallbackName || 'Student',
         photoURL: (profile && profile.photoURL) || '',
+        about: (profile && profile.about) || '',
+        stream: (profile && profile.stream) || '',
+        batch: (profile && profile.batch) || '',
+        location: (profile && profile.location) || '',
         joinedAtMs: (profile && profile.joinedAtMs) || 0,
         lastActiveAtMs: (profile && profile.lastActiveAtMs) || 0,
         posts, answers, best, votes, score, badges, userAnswers, userQuestions
@@ -1709,6 +1852,19 @@
       if (data.joinedAtMs) metaParts.push(`Joined ${formatJoinDate(data.joinedAtMs)}`);
       if (data.lastActiveAtMs) metaParts.push(`Active ${timeAgo(data.lastActiveAtMs)}`);
       document.getElementById('profileMeta').textContent = metaParts.join(' · ') || 'DoubtForge Member';
+
+      const editOwnBtn = document.getElementById('editOwnProfileBtn');
+      if (editOwnBtn) editOwnBtn.classList.toggle('hidden', !(currentUser && currentUser.uid === profileTargetUid));
+      const aboutEl = document.getElementById('profileAboutText');
+      if (aboutEl) aboutEl.textContent = data.about || "Hey there! I'm learning on DoubtForge.";
+      const pillsEl = document.getElementById('profileMetaPills');
+      if (pillsEl) {
+        const pills = [];
+        if (data.stream) pills.push(`<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-navy-900 text-navy-800 dark:text-navy-100 border border-navy-200 dark:border-navy-700">📚 ${escapeHtml(data.stream)}</span>`);
+        if (data.batch) pills.push(`<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-cardinal-50 dark:bg-cardinal-950/40 text-cardinal-700 dark:text-cardinal-300 border border-cardinal-200 dark:border-cardinal-800/60">🎓 ${escapeHtml(data.batch)}</span>`);
+        if (data.location) pills.push(`<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-navy-200 border border-slate-200 dark:border-navy-700">📍 ${escapeHtml(data.location)}</span>`);
+        pillsEl.innerHTML = pills.join('');
+      }
 
       document.getElementById('profileStatPosts').textContent = data.posts;
       document.getElementById('profileStatAnswers').textContent = data.answers;
@@ -1941,6 +2097,8 @@
               </div>
             </button>
             <div class="flex flex-wrap gap-1">
+              ${u.about ? `<p class="w-full text-[11px] text-slate-600 dark:text-navy-200 line-clamp-2 italic mb-1">"${escapeHtml(u.about)}"</p>` : ''}
+              ${u.batch ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-cardinal-50 dark:bg-cardinal-950/40 text-cardinal-700 dark:text-cardinal-300 border border-cardinal-200 dark:border-cardinal-800/60">🎓 ${escapeHtml(u.batch)}</span>` : ''}
               ${computeUserStatsAndBadges(u.uid, u.displayName).badges.slice(0, 2).map(b => `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${b.cls}">${b.icon} ${escapeHtml(b.text)}</span>`).join('')}
             </div>
             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 text-center">
@@ -1982,6 +2140,21 @@
       }
       const _admBtn = document.getElementById('adminNavBtn');
       if (_admBtn) _admBtn.classList.toggle('hidden', !isAdmin());
+      const dCard = document.getElementById('drawerProfileCard');
+      if (dCard) {
+        dCard.classList.toggle('hidden', !currentUser);
+        if (currentUser) {
+          const dAv = document.getElementById('drawerProfileAvatar');
+          if (dAv) {
+            if (currentUser.photoURL) dAv.innerHTML = `<img src="${escapeHtml(currentUser.photoURL)}" class="w-full h-full object-cover" alt="" referrerpolicy="no-referrer" />`;
+            else dAv.textContent = getInitials(currentUser.displayName || 'S');
+          }
+          const dName = document.getElementById('drawerProfileName');
+          if (dName) dName.textContent = currentUser.displayName || 'Student';
+          const dAbout = document.getElementById('drawerProfileAbout');
+          if (dAbout) dAbout.textContent = currentUser.about || [currentUser.batch, currentUser.stream].filter(Boolean).join(' · ') || 'Tap edit to set up profile';
+        }
+      }
     }
 
     async function handleSignIn() {
@@ -3286,6 +3459,189 @@
         updateNavUI();
         renderAdminPanel();
         closeMenuDrawer();
+      });
+    }
+
+    /* ===== WhatsApp-style Profile Setup & Editor ===== */
+    const editProfileModal = document.getElementById('editProfileModal');
+    const editProfileForm = document.getElementById('editProfileForm');
+    const editAvatarPreview = document.getElementById('editAvatarPreview');
+    const editAvatarInput = document.getElementById('editAvatarInput');
+    const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+    const editProfileName = document.getElementById('editProfileName');
+    const editProfileAbout = document.getElementById('editProfileAbout');
+    const editAboutCounter = document.getElementById('editAboutCounter');
+    const editProfileStream = document.getElementById('editProfileStream');
+    const editProfileBatch = document.getElementById('editProfileBatch');
+    const editProfileLocation = document.getElementById('editProfileLocation');
+    const closeEditProfileModalBtn = document.getElementById('closeEditProfileModal');
+    const cancelEditProfileBtn = document.getElementById('cancelEditProfileBtn');
+    const editOwnProfileBtn = document.getElementById('editOwnProfileBtn');
+    const drawerEditProfileBtn = document.getElementById('drawerEditProfileBtn');
+    const drawerProfileOpenArea = document.getElementById('drawerProfileOpenArea');
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+    let pendingAvatarUrl = '';
+
+    function refreshEditAvatarPreview() {
+      if (!editAvatarPreview) return;
+      if (pendingAvatarUrl) {
+        editAvatarPreview.innerHTML = `<img src="${escapeHtml(pendingAvatarUrl)}" class="w-full h-full object-cover" alt="" />`;
+      } else {
+        editAvatarPreview.textContent = getInitials(editProfileName.value || currentUser?.displayName || 'S');
+      }
+      if (removeAvatarBtn) removeAvatarBtn.classList.toggle('hidden', !pendingAvatarUrl);
+    }
+
+    function openEditProfileModal() {
+      if (!currentUser) {
+        showToast('Sign in first to set up your profile');
+        return;
+      }
+      const existing = usersList.find(u => u.uid === currentUser.uid) || {};
+      pendingAvatarUrl = currentUser.photoURL || existing.photoURL || '';
+      editProfileName.value = currentUser.displayName || existing.displayName || '';
+      editProfileAbout.value = currentUser.about || existing.about || '';
+      editAboutCounter.textContent = `${editProfileAbout.value.length}/120`;
+      editProfileStream.value = currentUser.stream || existing.stream || '';
+      editProfileBatch.value = currentUser.batch || existing.batch || '';
+      editProfileLocation.value = currentUser.location || existing.location || '';
+      refreshEditAvatarPreview();
+      editProfileModal.classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      if (editProfileModal) editProfileModal.classList.add('hidden');
+    }
+
+    if (editProfileAbout) {
+      editProfileAbout.addEventListener('input', () => {
+        editAboutCounter.textContent = `${editProfileAbout.value.length}/120`;
+      });
+    }
+    if (editProfileName) {
+      editProfileName.addEventListener('input', () => {
+        if (!pendingAvatarUrl) refreshEditAvatarPreview();
+      });
+    }
+    if (removeAvatarBtn) {
+      removeAvatarBtn.addEventListener('click', () => {
+        pendingAvatarUrl = '';
+        if (editAvatarInput) editAvatarInput.value = '';
+        refreshEditAvatarPreview();
+      });
+    }
+    if (editAvatarInput) {
+      editAvatarInput.addEventListener('change', () => {
+        const file = editAvatarInput.files && editAvatarInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX = 320;
+            let w = img.width, h = img.height;
+            const scale = Math.min(1, MAX / Math.max(w, h));
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            pendingAvatarUrl = canvas.toDataURL('image/jpeg', 0.78);
+            refreshEditAvatarPreview();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (editOwnProfileBtn) {
+      editOwnProfileBtn.addEventListener('click', () => {
+        closeProfileModal();
+        openEditProfileModal();
+      });
+    }
+    if (drawerEditProfileBtn) {
+      drawerEditProfileBtn.addEventListener('click', () => {
+        closeMenuDrawer();
+        openEditProfileModal();
+      });
+    }
+    if (drawerProfileOpenArea) {
+      drawerProfileOpenArea.addEventListener('click', () => {
+        if (!currentUser) return;
+        closeMenuDrawer();
+        openProfileModal(currentUser.uid, currentUser.displayName || 'Student');
+      });
+    }
+    if (userAvatar) {
+      userAvatar.style.cursor = 'pointer';
+      userAvatar.title = 'View & Edit Profile';
+      userAvatar.addEventListener('click', () => {
+        if (currentUser) openProfileModal(currentUser.uid, currentUser.displayName || 'Student');
+      });
+    }
+    if (userName) {
+      userName.style.cursor = 'pointer';
+      userName.addEventListener('click', () => {
+        if (currentUser) openProfileModal(currentUser.uid, currentUser.displayName || 'Student');
+      });
+    }
+
+    if (closeEditProfileModalBtn) closeEditProfileModalBtn.addEventListener('click', closeEditProfileModal);
+    if (cancelEditProfileBtn) cancelEditProfileBtn.addEventListener('click', closeEditProfileModal);
+    if (editProfileModal) editProfileModal.addEventListener('click', (e) => { if (e.target === editProfileModal) closeEditProfileModal(); });
+
+    if (editProfileForm) {
+      editProfileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const newName = editProfileName.value.trim();
+        if (!newName) { showToast('Name cannot be empty'); return; }
+        const profileData = {
+          uid: currentUser.uid,
+          displayName: newName,
+          photoURL: pendingAvatarUrl || '',
+          about: editProfileAbout.value.trim(),
+          stream: editProfileStream.value,
+          batch: editProfileBatch.value,
+          location: editProfileLocation.value.trim()
+        };
+        saveProfileBtn.disabled = true;
+        saveProfileBtn.textContent = 'Saving...';
+        try {
+          if (IS_CONFIGURED && fb) {
+            await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), {
+              ...profileData,
+              lastActiveAt: fb.serverTimestamp()
+            }, { merge: true });
+          } else {
+            const idx = usersList.findIndex(u => u.uid === currentUser.uid);
+            if (idx >= 0) {
+              usersList[idx] = { ...usersList[idx], ...profileData, lastActiveAtMs: Date.now() };
+            } else {
+              usersList.unshift({ ...profileData, joinedAtMs: Date.now(), lastActiveAtMs: Date.now() });
+            }
+            saveDemoUsers();
+          }
+          currentUser.displayName = profileData.displayName;
+          currentUser.photoURL = profileData.photoURL;
+          currentUser.about = profileData.about;
+          currentUser.stream = profileData.stream;
+          currentUser.batch = profileData.batch;
+          currentUser.location = profileData.location;
+          renderAuthUI();
+          renderUsers();
+          renderLeaderboard();
+          closeEditProfileModal();
+          showToast('Profile updated! ✨');
+        } catch (err) {
+          showToast('Could not save profile. Please try again.');
+        } finally {
+          saveProfileBtn.disabled = false;
+          saveProfileBtn.textContent = 'Save Profile';
+        }
       });
     }
 
