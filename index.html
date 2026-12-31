@@ -446,6 +446,10 @@
             <span class="flex items-center gap-2.5"><span>🔖</span><span>Saved Bookmarks</span></span>
             <span id="navSavedCount" class="text-[11px] px-2 py-0.5 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-800 dark:text-navy-200 font-bold">0</span>
           </button>
+          <button type="button" data-nav="chat" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-semibold text-navy-800 dark:text-slate-200 hover:bg-navy-50 dark:hover:bg-navy-800 transition">
+            <span class="flex items-center gap-2.5"><span>💬</span><span>Study Chat</span></span>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Live</span>
+          </button>
           <button type="button" data-nav="leaderboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-semibold text-navy-800 dark:text-slate-200 hover:bg-navy-50 dark:hover:bg-navy-800 transition">
             <span class="flex items-center gap-2.5"><span>🏆</span><span>Leaderboard</span></span>
           </button>
@@ -632,6 +636,83 @@
       </div>
     </section>
 
+    <!-- Modern Real-Time Study Chat View -->
+    <section id="chatView" class="hidden">
+      <div class="glass-panel rounded-xl border border-navy-200 dark:border-navy-700 shadow-lg overflow-hidden flex flex-col" style="height: calc(100dvh - 148px); min-height: 440px; max-height: 760px;">
+        <!-- Chat Header -->
+        <div class="bg-navy-800 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-cardinal-600 text-white flex items-center justify-center text-base shrink-0 shadow">💬</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 id="chatRoomTitle" class="font-display font-bold text-sm sm:text-base text-white truncate">General Chat</h2>
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Live"></span>
+              </div>
+              <p class="text-[10px] sm:text-[11px] text-navy-200 truncate">Discuss fast in English or Tamil · Tap avatar for profile</p>
+            </div>
+          </div>
+          <span id="chatMsgCount" class="text-[10px] font-bold bg-white/10 text-navy-100 px-2.5 py-1 rounded-full shrink-0">0 msgs</span>
+        </div>
+
+        <!-- Room Selector Pills -->
+        <div id="chatRoomsBar" class="flex items-center gap-1.5 px-3 py-2 bg-navy-50/80 dark:bg-navy-950/60 border-b border-slate-200/80 dark:border-navy-800 overflow-x-auto no-scrollbar shrink-0">
+          <button type="button" data-chat-room="General" class="chat-room-btn shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full transition chip-active"># General</button>
+          <button type="button" data-chat-room="Physics" class="chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition">⚡ Physics</button>
+          <button type="button" data-chat-room="Combined Maths" class="chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition">📐 Maths</button>
+          <button type="button" data-chat-room="Chemistry" class="chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition">🧪 Chemistry</button>
+          <button type="button" data-chat-room="Biology" class="chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition">🧬 Biology</button>
+          <button type="button" data-chat-room="ICT" class="chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition">💻 ICT</button>
+          <button type="button" data-chat-room="Accounting" class="chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition">📊 Accounting</button>
+        </div>
+
+        <!-- Messages Stream -->
+        <div id="chatMessagesEl" class="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-2.5 bg-[#f0f2f6] dark:bg-[#0c1526]">
+          <div class="text-center text-xs text-slate-400 py-8">Loading chat...</div>
+        </div>
+
+        <!-- Reply Preview Bar -->
+        <div id="chatReplyBar" class="hidden px-3 py-2 bg-navy-50 dark:bg-navy-800 border-t border-slate-200 dark:border-navy-700 flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0 border-l-2 border-cardinal-600 pl-2.5">
+            <p id="chatReplyToName" class="text-[11px] font-bold text-cardinal-600 dark:text-cardinal-300 truncate"></p>
+            <p id="chatReplyToText" class="text-[11px] text-slate-600 dark:text-navy-200 truncate"></p>
+          </div>
+          <button id="cancelChatReplyBtn" type="button" class="text-slate-400 hover:text-cardinal-600 p-1 shrink-0" aria-label="Cancel reply">✕</button>
+        </div>
+
+        <!-- Quick Emoji Bar -->
+        <div class="px-3 py-1.5 bg-white dark:bg-navy-900 border-t border-slate-100 dark:border-navy-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button type="button" data-quick-emoji="👍" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">👍</button>
+          <button type="button" data-quick-emoji="❤️" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">❤️</button>
+          <button type="button" data-quick-emoji="🔥" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">🔥</button>
+          <button type="button" data-quick-emoji="💡" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">💡</button>
+          <button type="button" data-quick-emoji="✅" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">✅</button>
+          <button type="button" data-quick-emoji="🙏" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">🙏</button>
+          <button type="button" data-quick-emoji="😊" class="text-sm px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-navy-100 dark:hover:bg-navy-700 transition active:scale-90">😊</button>
+        </div>
+
+        <!-- Composer -->
+        <form id="chatForm" class="p-2.5 sm:p-3 bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-navy-800 flex items-end gap-2 shrink-0">
+          <textarea
+            id="chatInput"
+            rows="1"
+            maxlength="500"
+            placeholder="Type a message (English or Tamil)..."
+            class="flex-1 text-sm bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 rounded-2xl px-4 py-2.5 text-navy-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cardinal-600 focus:bg-white dark:focus:bg-navy-950 resize-none max-h-28"
+          ></textarea>
+          <button
+            id="chatSendBtn"
+            type="submit"
+            class="w-11 h-11 rounded-full bg-cardinal-600 hover:bg-cardinal-700 active:scale-95 text-white flex items-center justify-center shadow-md shrink-0 transition"
+            aria-label="Send message"
+          >
+            <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
     <!-- Admin Panel View (visible only to configured ADMIN_EMAILS) -->
     <section id="adminView" class="hidden space-y-4">
       <div class="glass-panel rounded-md border border-cardinal-200 dark:border-cardinal-800/70 p-4 sm:p-6 shadow-sm space-y-5">
@@ -781,9 +862,9 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
         <span class="text-[10px]">Feed</span>
       </button>
-      <button type="button" data-bottom-nav="saved" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-navy-300 font-medium transition active:scale-95">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
-        <span class="text-[10px]">Saved</span>
+      <button type="button" data-bottom-nav="chat" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-navy-300 font-medium transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" /></svg>
+        <span class="text-[10px]">Chat</span>
       </button>
       <button id="fabAskBtn" type="button" class="flex flex-col items-center justify-center -mt-4 transition active:scale-95" aria-label="Ask a Doubt">
         <span class="w-12 h-12 rounded-full bg-cardinal-600 text-white shadow-lg shadow-cardinal-600/40 ring-4 ring-white dark:ring-navy-900 flex items-center justify-center">
@@ -1681,17 +1762,21 @@
 
       const showLeaderboard = activeTab === 'leaderboard';
       const showUsers = activeTab === 'users';
+      const showChat = activeTab === 'chat';
       const showAdmin = activeTab === 'admin' && isAdmin();
-      const showSpecial = showLeaderboard || showUsers || showAdmin;
+      const showSpecial = showLeaderboard || showUsers || showAdmin || showChat;
       leaderboardView.classList.toggle('hidden', !showLeaderboard);
       usersView.classList.toggle('hidden', !showUsers);
+      const _chatView = document.getElementById('chatView');
+      if (_chatView) _chatView.classList.toggle('hidden', !showChat);
       const _adminView = document.getElementById('adminView');
       if (_adminView) _adminView.classList.toggle('hidden', !showAdmin);
+      if (typeof toggleChatSubscription === 'function') toggleChatSubscription(showChat);
       controlsSection.classList.toggle('hidden', showSpecial);
       feedHeaderRow.classList.toggle('hidden', showSpecial);
       questionFeedEl.classList.toggle('hidden', showSpecial);
       if (showSpecial) emptyStateEl.classList.add('hidden');
-      heroSection.classList.toggle('hidden', activeTab === 'saved' || activeTab === 'mine' || showUsers);
+      heroSection.classList.toggle('hidden', activeTab === 'saved' || activeTab === 'mine' || showUsers || showChat || showAdmin);
     }
 
     function renderLeaderboard() {
@@ -3058,6 +3143,7 @@
           onSnapshot: dbMod.onSnapshot,
           query: dbMod.query,
           orderBy: dbMod.orderBy,
+          limit: dbMod.limit,
           arrayUnion: dbMod.arrayUnion,
           arrayRemove: dbMod.arrayRemove,
           increment: dbMod.increment,
@@ -3249,6 +3335,7 @@
         updateNavUI();
         if (target === 'leaderboard') renderLeaderboard();
         else if (target === 'users') renderUsers();
+        else if (target === 'chat') renderChatMessages();
         else renderFeed();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -3262,6 +3349,7 @@
         updateNavUI();
         if (target === 'leaderboard') renderLeaderboard();
         else if (target === 'users') renderUsers();
+        else if (target === 'chat') renderChatMessages();
         else renderFeed();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -3641,6 +3729,282 @@
         } finally {
           saveProfileBtn.disabled = false;
           saveProfileBtn.textContent = 'Save Profile';
+        }
+      });
+    }
+
+    /* ===== Modern Zero-Lag Real-Time Study Chat ===== */
+    const DEMO_CHAT_KEY = 'doubtforge_demo_chat_v1';
+    let activeChatRoom = 'General';
+    let chatMessages = [];
+    let unsubscribeChat = null;
+    let chatReplyTo = null; // { id, authorName, text }
+
+    const chatMessagesEl = document.getElementById('chatMessagesEl');
+    const chatRoomTitle = document.getElementById('chatRoomTitle');
+    const chatMsgCount = document.getElementById('chatMsgCount');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatReplyBar = document.getElementById('chatReplyBar');
+    const chatReplyToName = document.getElementById('chatReplyToName');
+    const chatReplyToText = document.getElementById('chatReplyToText');
+    const cancelChatReplyBtn = document.getElementById('cancelChatReplyBtn');
+
+    function loadDemoChat() {
+      try {
+        const raw = localStorage.getItem(DEMO_CHAT_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        {
+          id: 'demo_m1',
+          room: 'General',
+          text: 'Welcome to DoubtForge Study Chat! Ask quick doubts or share study tips here. 🚀',
+          authorUid: 'sarjith_admin',
+          authorName: 'S. Sarjith',
+          authorPhoto: '',
+          createdAtMs: Date.now() - 1000 * 60 * 12
+        },
+        {
+          id: 'demo_m2',
+          room: 'Physics',
+          text: 'Anyone solved 2023 Physics MCQ #24? Projectile motion one?',
+          authorUid: 'demo_peer',
+          authorName: 'Kavya',
+          authorPhoto: '',
+          createdAtMs: Date.now() - 1000 * 60 * 5
+        }
+      ];
+    }
+    function saveDemoChat() {
+      try { localStorage.setItem(DEMO_CHAT_KEY, JSON.stringify(chatMessages.slice(-120))); } catch (e) {}
+    }
+
+    function formatChatTime(ms) {
+      if (!ms) return '';
+      const d = new Date(ms);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function toggleChatSubscription(active) {
+      if (!active) {
+        if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
+        return;
+      }
+      if (IS_CONFIGURED && fb) {
+        if (unsubscribeChat) return;
+        const cq = fb.query(
+          fb.collection(fb.db, 'chatMessages'),
+          fb.orderBy('createdAt', 'desc'),
+          fb.limit(120)
+        );
+        unsubscribeChat = fb.onSnapshot(cq, (snap) => {
+          chatMessages = snap.docs.map(d => {
+            const data = d.data() || {};
+            return {
+              id: d.id,
+              room: data.room || 'General',
+              text: data.text || '',
+              authorUid: data.authorUid || '',
+              authorName: data.authorName || 'Student',
+              authorPhoto: data.authorPhoto || '',
+              replyToName: data.replyToName || '',
+              replyToText: data.replyToText || '',
+              createdAtMs: data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : Date.now()
+            };
+          }).reverse();
+          renderChatMessages(true);
+        }, () => {
+          if (chatMessagesEl) {
+            chatMessagesEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">Chat rules not enabled yet in Firestore. Add <code>match /chatMessages/{mId}</code> rule to go live.</div>`;
+          }
+        });
+      } else {
+        if (chatMessages.length === 0) chatMessages = loadDemoChat();
+        renderChatMessages(true);
+      }
+    }
+
+    function renderChatMessages(scrollBottom = false) {
+      if (!chatMessagesEl) return;
+      if (chatRoomTitle) chatRoomTitle.textContent = `${activeChatRoom} Chat`;
+      const roomMsgs = chatMessages.filter(m => (m.room || 'General') === activeChatRoom);
+      if (chatMsgCount) chatMsgCount.textContent = `${roomMsgs.length} ${roomMsgs.length === 1 ? 'msg' : 'msgs'}`;
+
+      if (roomMsgs.length === 0) {
+        chatMessagesEl.innerHTML = `<div class="text-center py-12 space-y-1.5">
+          <div class="text-3xl">💬</div>
+          <p class="text-sm font-bold text-navy-900 dark:text-white">No messages in #${escapeHtml(activeChatRoom)} yet</p>
+          <p class="text-xs text-slate-500 dark:text-navy-300">Say hello and start the discussion!</p>
+        </div>`;
+        return;
+      }
+
+      const wasNearBottom = (chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight) < 120;
+
+      chatMessagesEl.innerHTML = roomMsgs.map(m => {
+        const isMine = Boolean(currentUser && m.authorUid === currentUser.uid);
+        const canDel = Boolean(isMine || isAdmin());
+        const profile = usersList.find(u => u.uid === m.authorUid);
+        const avatarSrc = (profile && profile.photoURL) || m.authorPhoto || '';
+        const dispName = (profile && profile.displayName) || m.authorName || 'Student';
+        return `
+          <div class="flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'} animate-in">
+            ${!isMine ? `
+              <button type="button" data-chat-profile-uid="${escapeHtml(m.authorUid)}" data-chat-profile-name="${escapeHtml(dispName)}" class="w-7 h-7 rounded-full bg-navy-800 text-white text-[10px] font-bold flex items-center justify-center overflow-hidden shrink-0 shadow-sm" title="View profile">
+                ${avatarSrc ? `<img src="${escapeHtml(avatarSrc)}" class="w-full h-full object-cover" alt="" referrerpolicy="no-referrer" />` : escapeHtml(getInitials(dispName))}
+              </button>
+            ` : ''}
+            <div class="max-w-[82%] sm:max-w-[70%] ${isMine ? 'items-end' : 'items-start'} flex flex-col">
+              ${!isMine ? `<button type="button" data-chat-profile-uid="${escapeHtml(m.authorUid)}" data-chat-profile-name="${escapeHtml(dispName)}" class="text-[10px] font-bold text-navy-700 dark:text-navy-200 px-1 mb-0.5 hover:underline">${escapeHtml(dispName)}</button>` : ''}
+              <div class="rounded-2xl px-3.5 py-2 shadow-sm text-xs sm:text-sm leading-relaxed break-words whitespace-pre-wrap ${
+                isMine
+                  ? 'bg-cardinal-600 text-white rounded-br-sm'
+                  : 'bg-white dark:bg-navy-800 text-navy-900 dark:text-slate-100 border border-slate-200/80 dark:border-navy-700 rounded-bl-sm'
+              }">
+                ${m.replyToText ? `
+                  <div class="mb-1.5 pl-2 border-l-2 ${isMine ? 'border-white/70 bg-white/10' : 'border-cardinal-600 bg-navy-50 dark:bg-navy-900/70'} rounded-r py-1 pr-2 text-[10px] leading-snug">
+                    <span class="font-bold block">${escapeHtml(m.replyToName || 'Reply')}</span>
+                    <span class="opacity-85 line-clamp-2">${escapeHtml(m.replyToText)}</span>
+                  </div>
+                ` : ''}${escapeHtml(m.text)}
+              </div>
+              <div class="flex items-center gap-2 mt-0.5 px-1 text-[10px] text-slate-400 dark:text-navy-300">
+                <span>${formatChatTime(m.createdAtMs)}</span>
+                <button type="button" data-chat-reply-id="${escapeHtml(m.id)}" data-chat-reply-name="${escapeHtml(dispName)}" class="hover:text-cardinal-600 dark:hover:text-cardinal-300 font-semibold">Reply</button>
+                ${canDel ? `<button type="button" data-chat-del-id="${escapeHtml(m.id)}" class="hover:text-cardinal-600 dark:hover:text-cardinal-300 font-semibold">Delete</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Attach lightweight delegated actions
+      if (scrollBottom || wasNearBottom) {
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+    }
+
+    // Room switchers
+    document.querySelectorAll('.chat-room-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeChatRoom = btn.dataset.chatRoom;
+        document.querySelectorAll('.chat-room-btn').forEach(b => {
+          const isAct = b.dataset.chatRoom === activeChatRoom;
+          b.className = isAct
+            ? 'chat-room-btn shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full transition chip-active'
+            : 'chat-room-btn shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-slate-600 dark:text-navy-200 transition';
+        });
+        renderChatMessages(true);
+      });
+    });
+
+    // Quick emojis
+    document.querySelectorAll('[data-quick-emoji]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!chatInput) return;
+        chatInput.value += btn.dataset.quickEmoji;
+        chatInput.focus();
+      });
+    });
+
+    // Delegated chat message clicks (profile, reply, delete)
+    if (chatMessagesEl) {
+      chatMessagesEl.addEventListener('click', async (e) => {
+        const profBtn = e.target.closest('[data-chat-profile-uid]');
+        if (profBtn) {
+          openProfileModal(profBtn.dataset.chatProfileUid, profBtn.dataset.chatProfileName);
+          return;
+        }
+        const repBtn = e.target.closest('[data-chat-reply-id]');
+        if (repBtn) {
+          const msg = chatMessages.find(m => m.id === repBtn.dataset.chatReplyId);
+          if (msg) {
+            chatReplyTo = { id: msg.id, authorName: repBtn.dataset.chatReplyName, text: msg.text.slice(0, 90) };
+            chatReplyToName.textContent = `Replying to ${chatReplyTo.authorName}`;
+            chatReplyToText.textContent = chatReplyTo.text;
+            chatReplyBar.classList.remove('hidden');
+            chatInput.focus();
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-chat-del-id]');
+        if (delBtn) {
+          const mId = delBtn.dataset.chatDelId;
+          if (IS_CONFIGURED && fb) {
+            try {
+              await fb.deleteDoc(fb.doc(fb.db, 'chatMessages', mId));
+              showToast('Message deleted');
+            } catch (err) {
+              showToast('Could not delete message');
+            }
+          } else {
+            chatMessages = chatMessages.filter(m => m.id !== mId);
+            saveDemoChat();
+            renderChatMessages(false);
+            showToast('Message deleted');
+          }
+        }
+      });
+    }
+
+    if (cancelChatReplyBtn) {
+      cancelChatReplyBtn.addEventListener('click', () => {
+        chatReplyTo = null;
+        chatReplyBar.classList.add('hidden');
+      });
+    }
+
+    if (chatInput) {
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+    }
+
+    if (chatForm) {
+      chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) {
+          showToast('Sign in with Google to chat! 💬');
+          return;
+        }
+        const text = (chatInput.value || '').trim();
+        if (!text) return;
+        const replyData = chatReplyTo ? { replyToName: chatReplyTo.authorName, replyToText: chatReplyTo.text } : { replyToName: '', replyToText: '' };
+        chatInput.value = '';
+        chatReplyTo = null;
+        chatReplyBar.classList.add('hidden');
+
+        if (IS_CONFIGURED && fb) {
+          try {
+            await fb.addDoc(fb.collection(fb.db, 'chatMessages'), {
+              room: activeChatRoom,
+              text,
+              authorUid: currentUser.uid,
+              authorName: currentUser.displayName || 'Student',
+              authorPhoto: currentUser.photoURL || '',
+              ...replyData,
+              createdAt: fb.serverTimestamp()
+            });
+          } catch (err) {
+            showToast('Chat failed — check Firestore Rules for chatMessages');
+          }
+        } else {
+          chatMessages.push({
+            id: `demo_${Date.now()}`,
+            room: activeChatRoom,
+            text,
+            authorUid: currentUser.uid,
+            authorName: currentUser.displayName || 'Demo Student',
+            authorPhoto: currentUser.photoURL || '',
+            ...replyData,
+            createdAtMs: Date.now()
+          });
+          saveDemoChat();
+          renderChatMessages(true);
         }
       });
     }
